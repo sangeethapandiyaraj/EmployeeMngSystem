@@ -1,7 +1,12 @@
 package com.example.EmployeeMngSystem.Entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import org.hibernate.annotations.AnyDiscriminatorImplicitValues;
+import org.springframework.beans.factory.annotation.Autowired;
+import tools.jackson.databind.ser.jdk.JDKKeySerializers;
 
 import java.util.List;
 
@@ -10,16 +15,22 @@ public class EmployeeEntity {
     @Id
     @Column(name="employee_id")
     private Integer employeeId;
+
     @Column(name="employee_name")
+    @NotBlank(message = "Employee name must not be blank")
+    @Size(min = 3, max = 50, message = "Employee name must be between 3 and 50 characters")
     private String employeeName;
+
+    @NotBlank(message = "Designation must not be blank")
     private String designation;
-    @OneToOne(cascade = CascadeType.ALL)
+
+    @OneToOne(cascade = CascadeType.ALL,  fetch = FetchType.EAGER)
     @JoinColumn(name="address_id")
     private AddressEntity address;
-    @ManyToOne(cascade = CascadeType.ALL)
+    @ManyToOne(cascade = CascadeType.ALL,  fetch = FetchType.EAGER)
     @JoinColumn(name = "department_id")
     private DepartmentEntity department;
-    @ManyToMany(cascade = CascadeType.ALL)
+    @ManyToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @JoinTable(name = "employee_project",
     joinColumns = @JoinColumn(name = "employee_id"),
             inverseJoinColumns = @JoinColumn(name = "project_id")

@@ -1,5 +1,6 @@
 package com.example.EmployeeMngSystem.Entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 import java.util.List;
@@ -13,6 +14,7 @@ public class ProjectEntity {
     private String projectName;
     private String projectCode;
     @ManyToMany(mappedBy = "projects")
+    @JsonIgnore
     private List<EmployeeEntity> employees;
 
     public ProjectEntity() {

@@ -1,5 +1,6 @@
 package com.example.EmployeeMngSystem.Entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 import java.util.List;
@@ -14,7 +15,8 @@ public class DepartmentEntity {
     private String deptName;
     @Column(name="dept_code")
     private String deptCode;
-    @OneToMany(mappedBy = "department", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "department", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JsonIgnore
     private List<EmployeeEntity> employees;
 
     public DepartmentEntity() {
