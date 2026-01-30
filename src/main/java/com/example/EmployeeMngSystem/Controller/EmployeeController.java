@@ -1,8 +1,14 @@
 package com.example.EmployeeMngSystem.Controller;
 
 import com.example.EmployeeMngSystem.Entity.EmployeeEntity;
+import com.example.EmployeeMngSystem.Entity.NewUser;
+import com.example.EmployeeMngSystem.Service.CustomUserDetailsServiceImpl;
 import com.example.EmployeeMngSystem.Service.EmployeeService;
+//import com.example.EmployeeMngSystem.Service.UserService;
+import com.example.EmployeeMngSystem.Service.UserService;
 import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -12,17 +18,28 @@ import java.util.List;
 @RestController
 @RequestMapping("/employees")
 public class EmployeeController {
+    private Logger logger = LoggerFactory.getLogger(EmployeeController.class);
     @Autowired
     private EmployeeService employeeService;
+    @Autowired
+    private CustomUserDetailsServiceImpl customUserDetailsService;
+    @Autowired
+    private UserService userService;
     @PostMapping
     public EmployeeEntity addEmployee(@Valid @RequestBody EmployeeEntity employee) {
         return employeeService.addEmployee(employee);
+    }
+
+    @PostMapping("/register")
+    public NewUser register(@RequestBody NewUser user) {
+        return userService.addNewUser(user);
     }
 
     @GetMapping("/{id}")
     public EmployeeEntity getEmployee(@PathVariable Integer id) {
         return employeeService.getEmployeeById(id);
     }
+
     @GetMapping
     public List<EmployeeEntity> getAllEmployees() {
         return employeeService.getAllEmployees();
@@ -38,19 +55,22 @@ public class EmployeeController {
 
     @GetMapping("/admin")
     @PreAuthorize("hasRole('ADMIN')")
-    public String admin() {
-        return "Admin level access";
+    public List<EmployeeEntity> admin() {
+        logger.info("Admin role is set");
+        return employeeService.getAllEmployees();
+
     }
 
     @GetMapping("/user")
     @PreAuthorize("hasRole('USER')")
-    public String user() {
-        return "User level access";
+    public List<EmployeeEntity> user() {
+        logger.info("User role is set");
+        return employeeService.getAllEmployees();
     }
     @DeleteMapping("/{id}")
     public String deleteEmployee(@PathVariable Integer id) {
         employeeService.deleteEmployeeByID(id);
-        return "Successfully deleted employee with id: " + id;
+        return "Successfully deleted the employee details: " + id;
     }
 
 }
