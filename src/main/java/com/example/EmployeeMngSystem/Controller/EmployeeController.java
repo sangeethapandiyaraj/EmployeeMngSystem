@@ -1,7 +1,9 @@
 package com.example.EmployeeMngSystem.Controller;
 
+//import com.example.EmployeeMngSystem.Entity.AuthRequest;
 import com.example.EmployeeMngSystem.Entity.EmployeeEntity;
 import com.example.EmployeeMngSystem.Entity.NewUser;
+import com.example.EmployeeMngSystem.Jwt.JwtUtil;
 import com.example.EmployeeMngSystem.Service.CustomUserDetailsServiceImpl;
 import com.example.EmployeeMngSystem.Service.EmployeeService;
 //import com.example.EmployeeMngSystem.Service.UserService;
@@ -11,6 +13,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -25,6 +29,10 @@ public class EmployeeController {
     private CustomUserDetailsServiceImpl customUserDetailsService;
     @Autowired
     private UserService userService;
+    @Autowired
+    private AuthenticationManager authenticationManager;
+    @Autowired
+    private JwtUtil jwtUtil;
     @PostMapping
     public EmployeeEntity addEmployee(@Valid @RequestBody EmployeeEntity employee) {
         return employeeService.addEmployee(employee);
@@ -34,6 +42,21 @@ public class EmployeeController {
     public NewUser register(@RequestBody NewUser user) {
         return userService.addNewUser(user);
     }
+
+    @PostMapping("/token")
+    public String generateToken(@RequestBody NewUser user) {
+        authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(
+                        user.getUserName(),
+                        user.getPassword()
+                )
+        );
+
+        // Only if authentication succeeds
+        return jwtUtil.generateToken(user.getUserName());
+
+    }
+
 
     @GetMapping("/{id}")
     public EmployeeEntity getEmployee(@PathVariable Integer id) {
@@ -72,5 +95,6 @@ public class EmployeeController {
         employeeService.deleteEmployeeByID(id);
         return "Successfully deleted the employee details: " + id;
     }
+
 
 }
