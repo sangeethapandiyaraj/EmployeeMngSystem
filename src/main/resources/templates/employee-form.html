@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Employee Form</title>
+</head>
+<body>
+
+<h2>Employee Form</h2>
+
+<form th:action="@{/employees/ui/save}"
+      th:object="${employee}"
+      method="post">
+
+<!--    <input type="hidden" th:field="*{employeeId}" />-->
+
+    <label>ID:</label>
+    <input type="text" th:field="*{employeeId}" />
+    <br><br>
+
+    <label>Name:</label>
+    <input type="text" th:field="*{employeeName}" />
+    <br><br>
+
+    <label>Designation:</label>
+    <input type="text" th:field="*{designation}" />
+    <br><br>
+
+    <button type="submit">Save</button>
+</form>
+
+<a th:href="@{/employees/ui}">Back to List</a>
+
+</body>
+</html>
